@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -6,60 +5,51 @@ import { useState } from "react";
 const paymentNumbers = {
   "Wave": "0170514727",
   "Orange Money": "0716333719",
-  "MTN MoMo": "0586317373"
+  "MTN MoMo": "0586317373",
 };
 
 const beneficiary = "Yao Kouassi Éric";
 
-const fieldStyle = {
-  width: "100%",
-  padding: "13px",
-  borderRadius: "9px",
-  border: "1px solid #34445e",
-  background: "#0b1424",
-  color: "white",
-  outline: "none"
+const initialForm = {
+  customer_name: "",
+  customer_phone: "",
+  operator: "Orange",
+  service: "Achat de crédit",
+  recipient_phone: "",
+  amount: "",
+  payment_method: "Wave",
 };
 
 export default function Home() {
-  const [form, setForm] = useState({
-    customer_name: "",
-    customer_phone: "",
-    operator: "Orange",
-    service: "Achat de crédit",
-    recipient_phone: "",
-    amount: "",
-    payment_method: "Wave",
-    payment_reference: ""
-  });
-
+  const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [orderNumber, setOrderNumber] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  function update(field, value) {
-    setForm(previous => ({
+  const paymentNumber = paymentNumbers[form.payment_method];
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((previous) => ({
       ...previous,
-      [field]: value
+      [name]: value,
     }));
   }
 
   async function copyNumber() {
     try {
-      await navigator.clipboard.writeText(
-        paymentNumbers[form.payment_method]
-      );
+      await navigator.clipboard.writeText(paymentNumber);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      setCopied(false);
-      setMessage("Copie impossible. Veuillez noter le numéro manuellement.");
+      setMessage("Impossible de copier le numéro. Veuillez le recopier.");
     }
   }
 
-  async function submitOrder(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
     setLoading(true);
     setMessage("");
     setOrderNumber(null);
@@ -68,361 +58,411 @@ export default function Home() {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(form)
+        body: JSON.stringify({
+          ...form,
+          amount: Number(form.amount),
+        }),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          result.error || "Une erreur est survenue."
+          result.error || "Impossible d'enregistrer votre demande."
         );
       }
 
       setOrderNumber(result.order_number);
-      setMessage("Votre demande a bien été enregistrée.");
-
-      setForm({
-        customer_name: "",
-        customer_phone: "",
-        operator: "Orange",
-        service: "Achat de crédit",
-        recipient_phone: "",
-        amount: "",
-        payment_method: "Wave",
-        payment_reference: ""
-      });
-
+      setMessage("Votre demande a été enregistrée.");
+      setForm(initialForm);
     } catch (error) {
-      setMessage(error.message);
+      setMessage(error.message || "Une erreur est survenue.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#080d1a",
-      color: "white",
-      fontFamily: "Arial, sans-serif",
-      padding: "24px 16px"
-    }}>
+    <main className="page">
+      <div className="container">
+        <header className="header">
+          <div className="logo">KABIVO</div>
+          <p className="slogan">Votre cabine, en ligne.</p>
+        </header>
 
-      <header style={{
-        maxWidth: "1000px",
-        margin: "auto",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "12px 0 35px"
-      }}>
-        <div>
-          <h1 style={{
-            color: "#39d5bd",
-            fontSize: "30px",
-            margin: 0,
-            letterSpacing: "2px"
-          }}>
-            KABIVO
-          </h1>
-          <small style={{ color: "#aab6ca" }}>
-            Votre cabine, en ligne.
-          </small>
-        </div>
+        <section className="intro">
+          <h1>Bienvenue chez KABIVO</h1>
+          <p>
+            Effectuez vos demandes de services télécoms simplement et
+            rapidement.
+          </p>
+        </section>
 
-        <span style={{
-          color: "#39d5bd",
-          fontSize: "13px"
-        }}>
-          CÔTE D'IVOIRE
-        </span>
-      </header>
-
-      <section style={{
-        maxWidth: "1000px",
-        margin: "auto",
-        display: "grid",
-        gridTemplateColumns:
-          "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
-        gap: "35px",
-        alignItems: "center"
-      }}>
-
-        <div>
-          <p style={{
-            color: "#39d5bd",
-            fontWeight: "bold",
-            letterSpacing: "2px"
-          }}>
-            VOS SERVICES TÉLÉCOMS
+        <section className="card">
+          <h2>Faire une demande</h2>
+          <p className="description">
+            Remplissez les informations ci-dessous pour envoyer votre demande.
           </p>
 
-          <h2 style={{
-            fontSize: "clamp(34px, 6vw, 54px)",
-            lineHeight: 1.1,
-            margin: "15px 0"
-          }}>
-            Vos opérations télécoms, simplement.
-          </h2>
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="customer_name">Nom et prénom</label>
+            <input
+              id="customer_name"
+              name="customer_name"
+              type="text"
+              placeholder="Votre nom complet"
+              value={form.customer_name}
+              onChange={handleChange}
+              required
+              maxLength={80}
+            />
 
-          <p style={{
-            color: "#aab6ca",
-            lineHeight: 1.8,
-            fontSize: "16px"
-          }}>
-            Transfert d'unités, crédit, forfaits Internet
-            et souscriptions. Faites votre demande
-            directement en ligne.
-          </p>
+            <label htmlFor="customer_phone">Votre numéro de téléphone</label>
+            <input
+              id="customer_phone"
+              name="customer_phone"
+              type="tel"
+              placeholder="Ex : 0700000000"
+              value={form.customer_phone}
+              onChange={handleChange}
+              required
+            />
 
-          <div style={{
-            marginTop: "25px",
-            color: "#39d5bd",
-            fontSize: "14px"
-          }}>
-            Orange · MTN · Moov
-          </div>
-        </div>
+            <label htmlFor="operator">Opérateur concerné</label>
+            <select
+              id="operator"
+              name="operator"
+              value={form.operator}
+              onChange={handleChange}
+              required
+            >
+              <option value="Orange">Orange Côte d'Ivoire</option>
+              <option value="MTN">MTN Côte d'Ivoire</option>
+              <option value="Moov">Moov Africa Côte d'Ivoire</option>
+            </select>
 
-        <form onSubmit={submitOrder} style={{
-          background: "#111b2e",
-          border: "1px solid #263650",
-          borderRadius: "18px",
-          padding: "24px",
-          display: "grid",
-          gap: "14px"
-        }}>
+            <label htmlFor="service">Service souhaité</label>
+            <select
+              id="service"
+              name="service"
+              value={form.service}
+              onChange={handleChange}
+              required
+            >
+              <option value="Transfert d unités">Transfert d'unités</option>
+              <option value="Achat de crédit">Achat de crédit</option>
+              <option value="Forfait Internet">Forfait Internet</option>
+              <option value="Souscription">Souscription</option>
+            </select>
 
-          <h2 style={{
-            margin: "0 0 5px",
-            fontSize: "23px"
-          }}>
-            Passer une commande
-          </h2>
+            <label htmlFor="recipient_phone">
+              Numéro bénéficiaire
+            </label>
+            <input
+              id="recipient_phone"
+              name="recipient_phone"
+              type="tel"
+              placeholder="Numéro qui recevra le service"
+              value={form.recipient_phone}
+              onChange={handleChange}
+              required
+            />
 
-          <label>Votre nom</label>
-          <input
-            required
-            maxLength={80}
-            value={form.customer_name}
-            onChange={e => update("customer_name", e.target.value)}
-            placeholder="Votre nom complet"
-            style={fieldStyle}
-          />
+            <label htmlFor="amount">Montant (FCFA)</label>
+            <input
+              id="amount"
+              name="amount"
+              type="number"
+              placeholder="Ex : 1000"
+              min="1"
+              max="1000000"
+              value={form.amount}
+              onChange={handleChange}
+              required
+            />
 
-          <label>Votre numéro de téléphone</label>
-          <input
-            required
-            type="tel"
-            value={form.customer_phone}
-            onChange={e => update("customer_phone", e.target.value)}
-            placeholder="Ex : 0700000000"
-            style={fieldStyle}
-          />
+            <label htmlFor="payment_method">Mode de paiement</label>
+            <select
+              id="payment_method"
+              name="payment_method"
+              value={form.payment_method}
+              onChange={handleChange}
+              required
+            >
+              <option value="Wave">Wave</option>
+              <option value="Orange Money">Orange Money</option>
+              <option value="MTN MoMo">MTN MoMo</option>
+            </select>
 
-          <label>Opérateur</label>
-          <select
-            value={form.operator}
-            onChange={e => update("operator", e.target.value)}
-            style={fieldStyle}
-          >
-            <option>Orange</option>
-            <option>MTN</option>
-            <option>Moov</option>
-          </select>
+            <div className="payment-box">
+              <h3>Informations de paiement</h3>
 
-          <label>Service souhaité</label>
-          <select
-            value={form.service}
-            onChange={e => update("service", e.target.value)}
-            style={fieldStyle}
-          >
-            <option value="Achat de crédit">Achat de crédit</option>
-            <option value="Transfert d unités">Transfert d'unités</option>
-            <option value="Forfait Internet">Forfait Internet</option>
-            <option value="Souscription">Souscription</option>
-          </select>
+              <p>
+                Envoyez votre paiement avec le moyen choisi au numéro
+                ci-dessous.
+              </p>
 
-          <label>Numéro bénéficiaire</label>
-          <input
-            required
-            type="tel"
-            value={form.recipient_phone}
-            onChange={e => update("recipient_phone", e.target.value)}
-            placeholder="Numéro à créditer"
-            style={fieldStyle}
-          />
+              <div className="beneficiary">
+                <span>Bénéficiaire</span>
+                <strong>{beneficiary}</strong>
+              </div>
 
-          <label>Montant (FCFA)</label>
-          <input
-            required
-            type="number"
-            min="1"
-            max="1000000"
-            value={form.amount}
-            onChange={e => update("amount", e.target.value)}
-            placeholder="Ex : 1000"
-            style={fieldStyle}
-          />
+              <div className="number-box">
+                <strong>{paymentNumber}</strong>
+                <button
+                  type="button"
+                  className="copy-button"
+                  onClick={copyNumber}
+                >
+                  {copied ? "Numéro copié" : "Copier le numéro"}
+                </button>
+              </div>
 
-          <div style={{
-            borderTop: "1px solid #34445e",
-            marginTop: "10px",
-            paddingTop: "18px"
-          }}>
-            <h3 style={{
-              color: "#39d5bd",
-              margin: "0 0 10px"
-            }}>
-              Paiement manuel
-            </h3>
+              <p className="notice">
+                NB : SVP, payez les frais d’envoi.
+              </p>
 
-            <p style={{
-              color: "#aab6ca",
-              fontSize: "13px",
-              lineHeight: 1.6
-            }}>
-              Choisissez votre moyen de paiement.
-              Effectuez le transfert vers le numéro affiché
-              avant de soumettre votre commande.
-            </p>
-          </div>
-
-          <label>Moyen de paiement</label>
-          <select
-            value={form.payment_method}
-            onChange={e => {
-              update("payment_method", e.target.value);
-              setCopied(false);
-            }}
-            style={fieldStyle}
-          >
-            <option>Wave</option>
-            <option>Orange Money</option>
-            <option>MTN MoMo</option>
-          </select>
-
-          <div style={{
-            background: "#0b1424",
-            border: "1px solid #39d5bd",
-            borderRadius: "12px",
-            padding: "18px",
-            display: "grid",
-            gap: "12px"
-          }}>
-            <p style={{
-              margin: 0,
-              color: "#aab6ca",
-              fontSize: "13px"
-            }}>
-              NUMÉRO DE PAIEMENT
-            </p>
-
-            <strong style={{
-              fontSize: "25px",
-              letterSpacing: "1px",
-              color: "#39d5bd"
-            }}>
-              {paymentNumbers[form.payment_method]}
-            </strong>
-
-            <div style={{
-              color: "#aab6ca",
-              fontSize: "13px"
-            }}>
-              Bénéficiaire : <strong style={{ color: "white" }}>
-                {beneficiary}
-              </strong>
+              <p className="warning">
+                Votre demande sera traitée après vérification de la réception
+                effective du paiement.
+              </p>
             </div>
 
             <button
-              type="button"
-              onClick={copyNumber}
-              style={{
-                background: "#263650",
-                color: "white",
-                border: 0,
-                borderRadius: "9px",
-                padding: "12px",
-                fontWeight: "bold",
-                cursor: "pointer"
-              }}
+              type="submit"
+              className="submit-button"
+              disabled={loading}
             >
-              {copied ? "Numéro copié !" : "Copier le numéro"}
+              {loading ? "Enregistrement..." : "Envoyer ma demande"}
             </button>
-          </div>
-
-          <label>Référence de transaction</label>
-          <input
-            required
-            value={form.payment_reference}
-            onChange={e => update("payment_reference", e.target.value)}
-            placeholder="Référence après paiement"
-            maxLength={100}
-            style={fieldStyle}
-          />
-
-          <p style={{
-            color: "#aab6ca",
-            fontSize: "12px",
-            lineHeight: 1.7
-          }}>
-            Après votre paiement, indiquez sa référence.
-            Votre commande sera traitée uniquement après
-            vérification effective de la réception du paiement.
-          </p>
-
-          <button
-            disabled={loading}
-            type="submit"
-            style={{
-              background: "#39d5bd",
-              color: "#07131d",
-              border: 0,
-              borderRadius: "10px",
-              padding: "16px",
-              fontWeight: "bold",
-              fontSize: "16px",
-              cursor: "pointer",
-              opacity: loading ? 0.6 : 1
-            }}
-          >
-            {loading ? "Envoi en cours..." : "Envoyer ma demande"}
-          </button>
+          </form>
 
           {message && (
-            <div role="status" style={{
-              color: orderNumber ? "#39d5bd" : "#ffb4a9",
-              lineHeight: 1.6,
-              fontSize: "14px"
-            }}>
+            <div className="message">
               {message}
               {orderNumber && (
                 <p>
-                  Votre numéro de commande : {orderNumber}
+                  Votre numéro de demande : <strong>#{orderNumber}</strong>
                 </p>
               )}
             </div>
           )}
+        </section>
 
-        </form>
-      </section>
+        <footer className="footer">
+          <p>© {new Date().getFullYear()} KABIVO. Tous droits réservés.</p>
+          <p>Votre cabine, en ligne.</p>
+        </footer>
+      </div>
 
-      <footer style={{
-        maxWidth: "1000px",
-        margin: "55px auto 10px",
-        borderTop: "1px solid #263650",
-        paddingTop: "20px",
-        textAlign: "center",
-        color: "#8290a7",
-        fontSize: "13px"
-      }}>
-        © 2026 KABIVO — Votre cabine, en ligne.
-      </footer>
+      <style jsx>{`
+        * {
+          box-sizing: border-box;
+        }
 
+        .page {
+          min-height: 100vh;
+          background: #f3f6fb;
+          padding: 25px 15px;
+          color: #172033;
+          font-family: Arial, sans-serif;
+        }
+
+        .container {
+          max-width: 620px;
+          margin: 0 auto;
+        }
+
+        .header {
+          text-align: center;
+          padding: 20px 0;
+        }
+
+        .logo {
+          font-size: 34px;
+          font-weight: 900;
+          letter-spacing: 4px;
+          color: #1456d9;
+        }
+
+        .slogan {
+          color: #65718a;
+          margin-top: 6px;
+        }
+
+        .intro {
+          text-align: center;
+          margin: 20px 0 25px;
+        }
+
+        .intro h1 {
+          font-size: 27px;
+          margin-bottom: 10px;
+        }
+
+        .intro p,
+        .description {
+          color: #65718a;
+          line-height: 1.6;
+        }
+
+        .card {
+          background: white;
+          padding: 25px;
+          border-radius: 18px;
+          box-shadow: 0 8px 30px rgba(20, 40, 80, 0.07);
+        }
+
+        .card h2 {
+          margin-top: 0;
+          font-size: 23px;
+        }
+
+        label {
+          display: block;
+          font-weight: 700;
+          margin: 18px 0 8px;
+          font-size: 14px;
+        }
+
+        input,
+        select {
+          width: 100%;
+          padding: 14px;
+          border: 1px solid #dce3ee;
+          border-radius: 10px;
+          font-size: 15px;
+          background: white;
+          color: #172033;
+        }
+
+        input:focus,
+        select:focus {
+          outline: 2px solid #1456d9;
+          border-color: #1456d9;
+        }
+
+        .payment-box {
+          margin-top: 25px;
+          padding: 20px;
+          border-radius: 14px;
+          background: #f0f5ff;
+          border: 1px solid #d9e5ff;
+        }
+
+        .payment-box h3 {
+          margin-top: 0;
+          color: #1456d9;
+        }
+
+        .payment-box p {
+          line-height: 1.6;
+          font-size: 14px;
+        }
+
+        .beneficiary {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          margin: 18px 0;
+        }
+
+        .beneficiary span {
+          color: #65718a;
+          font-size: 13px;
+        }
+
+        .number-box {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+          background: white;
+          padding: 12px;
+          border-radius: 10px;
+          flex-wrap: wrap;
+        }
+
+        .number-box strong {
+          font-size: 19px;
+          letter-spacing: 1px;
+        }
+
+        .copy-button {
+          background: #e3edff;
+          color: #1456d9;
+          border: none;
+          border-radius: 8px;
+          padding: 10px 12px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .notice {
+          margin-top: 18px;
+          font-weight: 800;
+          color: #172033;
+        }
+
+        .warning {
+          color: #8a5700;
+          background: #fff5dc;
+          padding: 12px;
+          border-radius: 8px;
+        }
+
+        .submit-button {
+          width: 100%;
+          margin-top: 25px;
+          padding: 16px;
+          border: none;
+          border-radius: 11px;
+          background: #1456d9;
+          color: white;
+          font-size: 16px;
+          font-weight: 800;
+          cursor: pointer;
+        }
+
+        .submit-button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        .message {
+          margin-top: 20px;
+          padding: 15px;
+          border-radius: 10px;
+          background: #eaf7ef;
+          color: #176536;
+          line-height: 1.6;
+          overflow-wrap: anywhere;
+        }
+
+        .footer {
+          text-align: center;
+          padding: 25px 0;
+          color: #7a8497;
+          font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+          .card {
+            padding: 18px;
+          }
+
+          .intro h1 {
+            font-size: 23px;
+          }
+
+          .number-box {
+            align-items: stretch;
+            flex-direction: column;
+          }
+        }
+      `}</style>
     </main>
   );
 }

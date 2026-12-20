@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const paymentNumbers = {
   "Wave": "0170514727",
-  "Orange Money": "0713333719",
+  "Orange Money": "0716333719",
   "MTN MoMo": "0586317373"
 };
 

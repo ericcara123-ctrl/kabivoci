@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
- 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+import { supabase } from "../../../lib/supabase";
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -26,7 +21,7 @@ export default function AdminLogin() {
       const { data, error: loginError } =
         await supabase.auth.signInWithPassword({
           email: email.trim(),
-          password,
+          password
         });
 
       if (loginError) throw loginError;
@@ -82,7 +77,9 @@ export default function AdminLogin() {
           {loading ? "Connexion..." : "Se connecter"}
         </button>
 
-        <p style={styles.footer}>Accès strictement réservé à l'administrateur.</p>
+        <p style={styles.footer}>
+          Accès strictement réservé à l'administrateur.
+        </p>
       </form>
     </main>
   );
@@ -96,7 +93,7 @@ const styles = {
     justifyContent: "center",
     background: "#f1f5fb",
     padding: "20px",
-    fontFamily: "Arial, sans-serif",
+    fontFamily: "Arial, sans-serif"
   },
   card: {
     width: "100%",
@@ -104,25 +101,25 @@ const styles = {
     background: "#fff",
     padding: "32px 24px",
     borderRadius: "18px",
-    boxShadow: "0 10px 35px rgba(0,0,0,0.08)",
+    boxShadow: "0 10px 35px rgba(0,0,0,0.08)"
   },
   logo: {
     textAlign: "center",
     color: "#1456d9",
     fontSize: "34px",
     letterSpacing: "4px",
-    marginBottom: "8px",
+    marginBottom: "8px"
   },
   subtitle: {
     textAlign: "center",
     color: "#64748b",
-    marginBottom: "30px",
+    marginBottom: "30px"
   },
   label: {
     display: "block",
     fontWeight: "bold",
     marginBottom: "8px",
-    marginTop: "18px",
+    marginTop: "18px"
   },
   input: {
     width: "100%",
@@ -130,7 +127,7 @@ const styles = {
     border: "1px solid #d8e0eb",
     borderRadius: "9px",
     fontSize: "16px",
-    boxSizing: "border-box",
+    boxSizing: "border-box"
   },
   button: {
     width: "100%",
@@ -142,18 +139,18 @@ const styles = {
     borderRadius: "9px",
     fontWeight: "bold",
     fontSize: "16px",
-    cursor: "pointer",
+    cursor: "pointer"
   },
   error: {
     color: "#c62828",
     background: "#fff0f0",
     padding: "10px",
-    borderRadius: "8px",
+    borderRadius: "8px"
   },
   footer: {
     textAlign: "center",
     color: "#64748b",
     fontSize: "12px",
-    marginTop: "22px",
-  },
+    marginTop: "22px"
+  }
 };

@@ -12,7 +12,7 @@ const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL;
 
 const ADMIN_EMAIL = "ericcara123@icloud.com";
 
-export async function POST(request: Request) {
+export async function POST(request) {
   try {
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json(
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       }
     );
 
-    // 1. Enregistrer la commande
+    // 1. Enregistrement de la commande
     const { data, error } = await supabase
       .from("orders")
       .insert({
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Envoyer une notification à l'administrateur
+    // 2. Notification par e-mail à l'administrateur uniquement
     if (RESEND_API_KEY && RESEND_FROM_EMAIL) {
       try {
         const emailResponse = await fetch(
@@ -132,7 +132,7 @@ export async function POST(request: Request) {
           {
             method: "POST",
             headers: {
-              "Authorization": `Bearer ${RESEND_API_KEY}`,
+              Authorization: `Bearer ${RESEND_API_KEY}`,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
@@ -142,7 +142,6 @@ export async function POST(request: Request) {
               html: `
                 <div style="font-family:Arial,sans-serif;padding:20px">
                   <h2>Nouvelle commande KAVIBO</h2>
-
                   <p><strong>Numéro :</strong> ${data.order_number}</p>
                   <p><strong>Client :</strong> ${customerName}</p>
                   <p><strong>Téléphone :</strong> ${customerPhone}</p>
@@ -151,9 +150,8 @@ export async function POST(request: Request) {
                   <p><strong>Bénéficiaire :</strong> ${recipientPhone}</p>
                   <p><strong>Montant :</strong> ${amount.toLocaleString("fr-FR")} FCFA</p>
                   <p><strong>Paiement :</strong> ${body.payment_method}</p>
-
                   <hr />
-                  <p>Consultez votre tableau de bord administrateur pour traiter cette commande.</p>
+                  <p>Connectez-vous au tableau de bord KAVIBO pour traiter cette commande.</p>
                 </div>
               `
             })
@@ -168,10 +166,10 @@ export async function POST(request: Request) {
         console.error("Email sending error:", emailError);
       }
     } else {
-      console.error("Resend configuration missing.");
+      console.error("Configuration Resend manquante.");
     }
 
-    // 3. Confirmer l'enregistrement de la commande
+    // 3. Réponse au client : aucune confirmation par e-mail
     return NextResponse.json(
       {
         success: true,

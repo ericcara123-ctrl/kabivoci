@@ -6,25 +6,23 @@ import { supabase } from "../../../lib/supabase";
 
 export default function AdminLogin() {
   const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  async function handleLogin(e) {
-    e.preventDefault();
+  async function handleLogin(event) {
+    event.preventDefault();
+    setMessage("");
     setLoading(true);
-    setError("");
 
     try {
-      const { data, error: loginError } =
-        await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password
-        });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password
+      });
 
-      if (loginError) throw loginError;
+      if (error) throw error;
 
       const { data: admin, error: adminError } = await supabase
         .from("admin_users")
@@ -34,123 +32,107 @@ export default function AdminLogin() {
 
       if (adminError || !admin) {
         await supabase.auth.signOut();
-        throw new Error("Accès réservé à l'administrateur.");
+        throw new Error("Ce compte n'est pas autorisé à accéder à l'administration.");
       }
 
-      router.push("/admin/dashboard");
-    } catch (err) {
-      setError(err.message || "Connexion impossible.");
+      router.replace("/admin/dashboard");
+      router.refresh();
+    } catch (error) {
+      setMessage(error.message || "Connexion impossible.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main style={styles.page}>
-      <form onSubmit={handleLogin} style={styles.card}>
-        <h1 style={styles.logo}>KABIVO</h1>
-        <p style={styles.subtitle}>Espace administrateur sécurisé</p>
+    <main style={{
+      minHeight: "100vh",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "20px",
+      background: "#101827",
+      fontFamily: "Arial, sans-serif"
+    }}>
+      <form onSubmit={handleLogin} style={{
+        width: "100%",
+        maxWidth: "420px",
+        padding: "32px",
+        borderRadius: "18px",
+        background: "#ffffff",
+        boxShadow: "0 15px 50px #00000040"
+      }}>
+        <h1 style={{ color: "#14213d", marginBottom: "8px" }}>
+          KABIVO
+        </h1>
 
-        <label style={styles.label}>Adresse e-mail</label>
+        <p style={{ color: "#64748b", marginBottom: "28px" }}>
+          Administration sécurisée
+        </p>
+
+        <label style={{ display: "block", marginBottom: "8px" }}>
+          Adresse e-mail
+        </label>
+
         <input
           type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Votre adresse e-mail"
           required
-          style={styles.input}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          autoComplete="username"
+          style={{
+            width: "100%",
+            padding: "14px",
+            marginBottom: "20px",
+            border: "1px solid #cbd5e1",
+            borderRadius: "9px",
+            boxSizing: "border-box"
+          }}
         />
 
-        <label style={styles.label}>Mot de passe</label>
+        <label style={{ display: "block", marginBottom: "8px" }}>
+          Mot de passe
+        </label>
+
         <input
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Votre mot de passe"
           required
-          style={styles.input}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password"
+          style={{
+            width: "100%",
+            padding: "14px",
+            marginBottom: "20px",
+            border: "1px solid #cbd5e1",
+            borderRadius: "9px",
+            boxSizing: "border-box"
+          }}
         />
 
-        {error && <p style={styles.error}>{error}</p>}
+        {message && (
+          <p style={{ color: "#dc2626", marginBottom: "16px" }}>
+            {message}
+          </p>
+        )}
 
-        <button type="submit" disabled={loading} style={styles.button}>
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            width: "100%",
+            padding: "15px",
+            border: "none",
+            borderRadius: "9px",
+            background: "#14213d",
+            color: "#ffffff",
+            fontWeight: "bold",
+            cursor: loading ? "wait" : "pointer"
+          }}
+        >
           {loading ? "Connexion..." : "Se connecter"}
         </button>
-
-        <p style={styles.footer}>
-          Accès strictement réservé à l'administrateur.
-        </p>
       </form>
     </main>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "#f1f5fb",
-    padding: "20px",
-    fontFamily: "Arial, sans-serif"
-  },
-  card: {
-    width: "100%",
-    maxWidth: "420px",
-    background: "#fff",
-    padding: "32px 24px",
-    borderRadius: "18px",
-    boxShadow: "0 10px 35px rgba(0,0,0,0.08)"
-  },
-  logo: {
-    textAlign: "center",
-    color: "#1456d9",
-    fontSize: "34px",
-    letterSpacing: "4px",
-    marginBottom: "8px"
-  },
-  subtitle: {
-    textAlign: "center",
-    color: "#64748b",
-    marginBottom: "30px"
-  },
-  label: {
-    display: "block",
-    fontWeight: "bold",
-    marginBottom: "8px",
-    marginTop: "18px"
-  },
-  input: {
-    width: "100%",
-    padding: "14px",
-    border: "1px solid #d8e0eb",
-    borderRadius: "9px",
-    fontSize: "16px",
-    boxSizing: "border-box"
-  },
-  button: {
-    width: "100%",
-    padding: "15px",
-    marginTop: "25px",
-    background: "#1456d9",
-    color: "#fff",
-    border: "none",
-    borderRadius: "9px",
-    fontWeight: "bold",
-    fontSize: "16px",
-    cursor: "pointer"
-  },
-  error: {
-    color: "#c62828",
-    background: "#fff0f0",
-    padding: "10px",
-    borderRadius: "8px"
-  },
-  footer: {
-    textAlign: "center",
-    color: "#64748b",
-    fontSize: "12px",
-    marginTop: "22px"
-  }
-};

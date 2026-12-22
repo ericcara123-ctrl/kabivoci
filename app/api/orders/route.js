@@ -26,7 +26,6 @@ function escapeHtml(value) {
 
 export async function POST(request) {
   let supabase;
-  let orderId;
 
   try {
     if (!supabaseUrl || !supabaseKey || !sasPaySecret) {
@@ -128,8 +127,6 @@ export async function POST(request) {
       );
     }
 
-    orderId = order.id;
-
     // 2. Créer la session de paiement SasPay
     const sasPayResponse = await fetch(
       "https://api.saspay.me/api/v1/checkout-sessions/",
@@ -140,7 +137,7 @@ export async function POST(request) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          amount: String(amount),
+          amount: amount.toFixed(2),
           currency: "XOF",
           customer_email: SASPAY_CUSTOMER_EMAIL,
           customer_name: customerName,
@@ -155,14 +152,18 @@ export async function POST(request) {
       }
     );
 
-    const sasPayData = await sasPayResponse.json();
+    const sasPayResult = await sasPayResponse.json();
+
+    // SasPay place les informations dans data
+    const sasPayData = sasPayResult?.data;
 
     if (
       !sasPayResponse.ok ||
-      !sasPayData.checkout_url ||
-      !sasPayData.id
+      sasPayResult?.success !== true ||
+      !sasPayData?.checkout_url ||
+      !sasPayData?.id
     ) {
-      console.error("SasPay checkout error:", sasPayData);
+      console.error("SasPay checkout error:", sasPayResult);
 
       await supabase
         .from("orders")

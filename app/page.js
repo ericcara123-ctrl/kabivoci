@@ -34,7 +34,9 @@ export default function Home() {
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.error || "Impossible de créer votre paiement.");
+        throw new Error(
+          result.error || "Impossible de créer votre paiement."
+        );
       }
       if (!result.checkout_url) {
         throw new Error("Lien de paiement indisponible.");
@@ -112,7 +114,9 @@ export default function Home() {
               <option value="Forfait Internet">Forfait Internet</option>
               <option value="Souscription">Souscription</option>
             </select>
-            <label htmlFor="recipient_phone">Numéro bénéficiaire</label>
+            <label htmlFor="recipient_phone">
+              Numéro bénéficiaire
+            </label>
             <input
               id="recipient_phone"
               name="recipient_phone"
@@ -138,8 +142,8 @@ export default function Home() {
               <div className="payment-icon">🔒</div>
               <h3>Paiement sécurisé avec SasPay</h3>
               <p>
-                Après validation de votre demande, vous serez redirigé vers la
-                plateforme sécurisée SasPay.
+                Après validation de votre demande, vous serez redirigé
+                vers la plateforme sécurisée SasPay.
               </p>
               <ul>
                 <li>Choisissez votre moyen de paiement.</li>
@@ -155,7 +159,9 @@ export default function Home() {
               className="submit-button"
               disabled={loading}
             >
-              {loading ? "Préparation du paiement..." : "Continuer vers le paiement"}
+              {loading
+                ? "Préparation du paiement..."
+                : "Continuer vers le paiement"}
             </button>
           </form>
           {message && (
@@ -172,8 +178,8 @@ export default function Home() {
         <section className="contact-box">
           <h2>Besoin d'aide ?</h2>
           <p>
-            Notre service client est disponible sur WhatsApp pour vous
-            accompagner et répondre à vos questions.
+            Notre service client est disponible sur WhatsApp
+            pour vous accompagner et répondre à vos questions.
           </p>
           <a
             className="whatsapp-button"
@@ -183,11 +189,20 @@ export default function Home() {
           >
             <span>✆</span> Contacter KABIVO sur WhatsApp
           </a>
-          <p className="contact-number">+225 01 70 51 47 27</p>
+          <p className="contact-number">
+            +225 01 70 51 47 27
+          </p>
         </section>
         <footer className="footer">
-          <p>© {new Date().getFullYear()} KABIVO. Tous droits réservés.</p>
+          <p>
+            © {new Date().getFullYear()} KABIVO. Tous droits réservés.
+          </p>
           <p>Votre cabine, en ligne.</p>
+          <p>
+            <a href="/conditions">
+              Conditions générales d'utilisation
+            </a>
+          </p>
         </footer>
       </div>
       <style jsx>{`
@@ -355,6 +370,14 @@ export default function Home() {
           padding: 25px 0;
           color: #7a8497;
           font-size: 13px;
+        }
+        .footer a {
+          color: #1456d9;
+          text-decoration: none;
+          font-weight: 700;
+        }
+        .footer a:hover {
+          text-decoration: underline;
         }
         @media (max-width: 480px) {
           .card {

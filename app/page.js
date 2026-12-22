@@ -1,14 +1,7 @@
+
 "use client";
 
 import { useState } from "react";
-
-const paymentNumbers = {
-  "Wave": "0170514727",
-  "Orange Money": "0716333719",
-  "MTN MoMo": "0586317373",
-};
-
-const beneficiary = "Yao Kouassi Éric";
 
 const initialForm = {
   customer_name: "",
@@ -17,7 +10,6 @@ const initialForm = {
   service: "Achat de crédit",
   recipient_phone: "",
   amount: "",
-  payment_method: "Wave",
 };
 
 export default function Home() {
@@ -25,30 +17,20 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [orderNumber, setOrderNumber] = useState(null);
-  const [copied, setCopied] = useState(false);
-
-  const paymentNumber = paymentNumbers[form.payment_method];
 
   function handleChange(event) {
     const { name, value } = event.target;
+
     setForm((previous) => ({
       ...previous,
       [name]: value,
     }));
   }
 
-  async function copyNumber() {
-    try {
-      await navigator.clipboard.writeText(paymentNumber);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setMessage("Impossible de copier le numéro. Veuillez le recopier.");
-    }
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (loading) return;
 
     setLoading(true);
     setMessage("");
@@ -70,16 +52,21 @@ export default function Home() {
 
       if (!response.ok) {
         throw new Error(
-          result.error || "Impossible d'enregistrer votre demande."
+          result.error || "Impossible de créer votre paiement."
         );
       }
 
+      if (!result.checkout_url) {
+        throw new Error("Lien de paiement indisponible.");
+      }
+
       setOrderNumber(result.order_number);
-      setMessage("Votre demande a été enregistrée.");
-      setForm(initialForm);
+      setMessage("Commande enregistrée. Redirection vers SasPay...");
+
+      window.location.assign(result.checkout_url);
+
     } catch (error) {
       setMessage(error.message || "Une erreur est survenue.");
-    } finally {
       setLoading(false);
     }
   }
@@ -87,6 +74,7 @@ export default function Home() {
   return (
     <main className="page">
       <div className="container">
+
         <header className="header">
           <div className="logo">KABIVO</div>
           <p className="slogan">Votre cabine, en ligne.</p>
@@ -95,18 +83,19 @@ export default function Home() {
         <section className="intro">
           <h1>Bienvenue chez KABIVO</h1>
           <p>
-            Effectuez vos demandes de services télécoms simplement et
-            rapidement.
+            Effectuez vos demandes de services télécoms simplement et rapidement.
           </p>
         </section>
 
         <section className="card">
           <h2>Faire une demande</h2>
+
           <p className="description">
             Remplissez les informations ci-dessous pour envoyer votre demande.
           </p>
 
           <form onSubmit={handleSubmit}>
+
             <label htmlFor="customer_name">Nom et prénom</label>
             <input
               id="customer_name"
@@ -183,50 +172,24 @@ export default function Home() {
               required
             />
 
-            <label htmlFor="payment_method">Mode de paiement</label>
-            <select
-              id="payment_method"
-              name="payment_method"
-              value={form.payment_method}
-              onChange={handleChange}
-              required
-            >
-              <option value="Wave">Wave</option>
-              <option value="Orange Money">Orange Money</option>
-              <option value="MTN MoMo">MTN MoMo</option>
-            </select>
-
             <div className="payment-box">
-              <h3>Informations de paiement</h3>
+              <div className="payment-icon">🔒</div>
+
+              <h3>Paiement sécurisé avec SasPay</h3>
 
               <p>
-                Envoyez votre paiement avec le moyen choisi au numéro
-                ci-dessous.
+                Après validation de votre demande, vous serez redirigé
+                vers la plateforme sécurisée SasPay.
               </p>
 
-              <div className="beneficiary">
-                <span>Bénéficiaire</span>
-                <strong>{beneficiary}</strong>
-              </div>
+              <ul>
+                <li>Choisissez votre moyen de paiement.</li>
+                <li>Effectuez le paiement sur SasPay.</li>
+                <li>Votre commande sera traitée après confirmation du paiement.</li>
+              </ul>
 
-              <div className="number-box">
-                <strong>{paymentNumber}</strong>
-                <button
-                  type="button"
-                  className="copy-button"
-                  onClick={copyNumber}
-                >
-                  {copied ? "Numéro copié" : "Copier le numéro"}
-                </button>
-              </div>
-
-              <p className="notice">
-                NB : SVP, payez les frais d’envoi.
-              </p>
-
-              <p className="warning">
-                Votre demande sera traitée après vérification de la réception
-                effective du paiement.
+              <p className="secure">
+                Vos informations de paiement sont traitées par SasPay.
               </p>
             </div>
 
@@ -235,26 +198,30 @@ export default function Home() {
               className="submit-button"
               disabled={loading}
             >
-              {loading ? "Enregistrement..." : "Envoyer ma demande"}
+              {loading ? "Préparation du paiement..." : "Continuer vers le paiement"}
             </button>
+
           </form>
 
           {message && (
             <div className="message">
               {message}
+
               {orderNumber && (
                 <p>
-                  Votre numéro de demande : <strong>#{orderNumber}</strong>
+                  Votre numéro de commande : <strong>#{orderNumber}</strong>
                 </p>
               )}
             </div>
           )}
+
         </section>
 
         <footer className="footer">
           <p>© {new Date().getFullYear()} KABIVO. Tous droits réservés.</p>
           <p>Votre cabine, en ligne.</p>
         </footer>
+
       </div>
 
       <style jsx>{`
@@ -352,65 +319,28 @@ export default function Home() {
           border: 1px solid #d9e5ff;
         }
 
+        .payment-icon {
+          font-size: 28px;
+        }
+
         .payment-box h3 {
-          margin-top: 0;
+          margin-top: 10px;
           color: #1456d9;
         }
 
-        .payment-box p {
-          line-height: 1.6;
+        .payment-box p,
+        .payment-box li {
+          line-height: 1.7;
           font-size: 14px;
         }
 
-        .beneficiary {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          margin: 18px 0;
+        .payment-box ul {
+          padding-left: 20px;
         }
 
-        .beneficiary span {
-          color: #65718a;
-          font-size: 13px;
-        }
-
-        .number-box {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 10px;
-          background: white;
-          padding: 12px;
-          border-radius: 10px;
-          flex-wrap: wrap;
-        }
-
-        .number-box strong {
-          font-size: 19px;
-          letter-spacing: 1px;
-        }
-
-        .copy-button {
-          background: #e3edff;
-          color: #1456d9;
-          border: none;
-          border-radius: 8px;
-          padding: 10px 12px;
+        .secure {
+          color: #176536;
           font-weight: 700;
-          cursor: pointer;
-        }
-
-        .notice {
-          margin-top: 18px;
-          font-weight: 800;
-          color: #172033;
-        }
-
-        .warning {
-          color: #8a5700;
-          background: #fff5dc;
-          padding: 12px;
-          border-radius: 8px;
         }
 
         .submit-button {
@@ -456,13 +386,9 @@ export default function Home() {
           .intro h1 {
             font-size: 23px;
           }
-
-          .number-box {
-            align-items: stretch;
-            flex-direction: column;
-          }
         }
       `}</style>
+
     </main>
   );
 }

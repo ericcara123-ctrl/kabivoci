@@ -22,6 +22,22 @@ export async function setOrderStatus(formData) {
     throw new Error("Accès non autorisé.");
   }
 
+  const { data: order, error: orderError } = await supabase
+    .from("orders")
+    .select("id, payment_status")
+    .eq("id", orderId)
+    .maybeSingle();
+
+  if (orderError || !order) {
+    throw new Error("Commande introuvable.");
+  }
+
+  if (order.payment_status !== "paid") {
+    throw new Error(
+      "Impossible de traiter une commande dont le paiement n'est pas confirmé."
+    );
+  }
+
   const { data, error } = await supabase
     .from("orders")
     .update({
@@ -29,6 +45,7 @@ export async function setOrderStatus(formData) {
       updated_at: new Date().toISOString()
     })
     .eq("id", orderId)
+    .eq("payment_status", "paid")
     .select("id")
     .maybeSingle();
 
@@ -76,6 +93,7 @@ export async function verifyOrderPayment(formData) {
   }
 
   if (order.payment_status === "paid") {
+    revalidatePath("/admin/dashboard");
     return;
   }
 
@@ -105,6 +123,7 @@ export async function verifyOrderPayment(formData) {
     session.transaction_status !== "SUCCESS" ||
     !session.transaction_id
   ) {
+    revalidatePath("/admin/dashboard");
     return;
   }
 
@@ -135,10 +154,12 @@ export async function verifyOrderPayment(formData) {
     !Number.isFinite(requestedAmount) ||
     Math.abs(requestedAmount - orderAmount) > 0.001
   ) {
-    throw new Error("Les informations du paiement ne correspondent pas à la commande.");
+    throw new Error(
+      "Les informations du paiement ne correspondent pas à la commande."
+    );
   }
 
-  const { error: updateError } = await supabase
+  const { data: updatedOrder, error: updateError } = await supabase
     .from("orders")
     .update({
       payment_status: "paid",
@@ -147,10 +168,12 @@ export async function verifyOrderPayment(formData) {
       updated_at: new Date().toISOString()
     })
     .eq("id", orderId)
-    .eq("payment_status", "unpaid");
+    .eq("payment_status", "unpaid")
+    .select("id")
+    .maybeSingle();
 
-  if (updateError) {
-    throw new Error("Impossible de mettre à jour le paiement.");
+  if (updateError || !updatedOrder) {
+    throw new Error("Impossible de confirmer le paiement de cette commande.");
   }
 
   revalidatePath("/admin/dashboard");

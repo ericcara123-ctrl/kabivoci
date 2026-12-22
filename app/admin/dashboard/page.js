@@ -1,6 +1,10 @@
+
 import { redirect } from "next/navigation";
 import { verifyAdmin } from "../../../lib/admin-auth";
-import { setOrderStatus } from "./actions";
+import {
+  setOrderStatus,
+  verifyOrderPayment
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +34,7 @@ export default async function AdminDashboard() {
       color: "#14213d"
     }}>
       <div style={{ maxWidth: "1100px", margin: "auto" }}>
-        <h1>KABIVO — Administration</h1>
+        <h1>KAVIBO — Administration</h1>
         <p>Connecté : {user.email}</p>
 
         <section style={{
@@ -71,6 +75,7 @@ export default async function AdminDashboard() {
                 boxShadow: "0 2px 8px #0000000d"
               }}>
                 <h3>Commande n° {order.order_number}</h3>
+
                 <p><strong>Client :</strong> {order.customer_name}</p>
                 <p><strong>Téléphone :</strong> {order.customer_phone}</p>
                 <p><strong>Opérateur :</strong> {order.operator}</p>
@@ -78,12 +83,82 @@ export default async function AdminDashboard() {
                 <p><strong>Destinataire :</strong> {order.recipient_phone}</p>
                 <p><strong>Montant :</strong> {order.amount} FCFA</p>
                 <p><strong>Paiement :</strong> {order.payment_method}</p>
-                <p><strong>Statut :</strong> {
-                  order.status === "pending" ? "En attente" :
-                  order.status === "in_progress" ? "En cours" :
-                  order.status === "completed" ? "Terminée" : order.status
-                }</p>
-                <p><strong>Date :</strong> {new Date(order.created_at).toLocaleString("fr-FR")}</p>
+
+                <p>
+                  <strong>Statut du paiement :</strong>{" "}
+                  {order.payment_status === "paid"
+                    ? "PAYÉ"
+                    : order.payment_status === "failed"
+                    ? "ÉCHEC"
+                    : "NON PAYÉ"}
+                </p>
+
+                {order.paid_at && (
+                  <p>
+                    <strong>Payé le :</strong>{" "}
+                    {new Date(order.paid_at).toLocaleString("fr-FR")}
+                  </p>
+                )}
+
+                {order.saspay_transaction_id && (
+                  <p>
+                    <strong>Transaction SasPay :</strong>{" "}
+                    {order.saspay_transaction_id}
+                  </p>
+                )}
+
+                <p>
+                  <strong>Statut de la commande :</strong>{" "}
+                  {order.status === "pending"
+                    ? "En attente"
+                    : order.status === "in_progress"
+                    ? "En cours"
+                    : order.status === "completed"
+                    ? "Terminée"
+                    : order.status}
+                </p>
+
+                <p>
+                  <strong>Date :</strong>{" "}
+                  {new Date(order.created_at).toLocaleString("fr-FR")}
+                </p>
+
+                {order.payment_status !== "paid" &&
+                  order.saspay_checkout_session_id && (
+                    <form
+                      action={verifyOrderPayment}
+                      style={{ marginTop: "16px" }}
+                    >
+                      <input
+                        type="hidden"
+                        name="order_id"
+                        value={order.id}
+                      />
+
+                      <button
+                        type="submit"
+                        style={{
+                          width: "100%",
+                          padding: "14px",
+                          border: "none",
+                          borderRadius: "8px",
+                          background: "#1456d9",
+                          color: "white",
+                          fontWeight: "bold",
+                          cursor: "pointer"
+                        }}
+                      >
+                        Vérifier le paiement SasPay
+                      </button>
+                    </form>
+                  )}
+
+                {order.payment_status !== "paid" &&
+                  !order.saspay_checkout_session_id && (
+                    <p style={{ color: "#b45309" }}>
+                      Aucune session de paiement disponible.
+                    </p>
+                  )}
 
                 {order.status !== "completed" && (
                   <div style={{
@@ -95,6 +170,7 @@ export default async function AdminDashboard() {
                     <form action={setOrderStatus}>
                       <input type="hidden" name="order_id" value={order.id} />
                       <input type="hidden" name="status" value="in_progress" />
+
                       <button type="submit" style={{
                         padding: "12px 18px",
                         border: "none",
@@ -110,6 +186,7 @@ export default async function AdminDashboard() {
                     <form action={setOrderStatus}>
                       <input type="hidden" name="order_id" value={order.id} />
                       <input type="hidden" name="status" value="completed" />
+
                       <button type="submit" style={{
                         padding: "12px 18px",
                         border: "none",

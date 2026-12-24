@@ -9,8 +9,8 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background: #080d1a;
-  color: #ffffff;
+  background: #f3f6fb;
+  color: #172033;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -24,4 +24,215 @@ textarea {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+.page {
+  min-height: 100vh;
+  background: #f3f6fb;
+  padding: 25px 15px;
+  color: #172033;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #1456d9;
+}
+
+.slogan {
+  color: #65718a;
+  margin-top: 6px;
+}
+
+.intro {
+  text-align: center;
+  margin: 20px 0 25px;
+}
+
+.intro h1 {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.intro p,
+.description {
+  color: #65718a;
+  line-height: 1.6;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(20, 40, 80, 0.07);
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 23px;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  font-size: 15px;
+  background: white;
+  color: #172033;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid #1456d9;
+  border-color: #1456d9;
+}
+
+.payment-box {
+  margin-top: 25px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #f0f5ff;
+  border: 1px solid #d9e5ff;
+}
+
+.payment-icon {
+  font-size: 28px;
+}
+
+.payment-box h3 {
+  margin-top: 10px;
+  color: #1456d9;
+}
+
+.payment-box p,
+.payment-box li {
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.payment-box ul {
+  padding-left: 20px;
+}
+
+.secure {
+  color: #176536;
+  font-weight: 700;
+}
+
+.submit-button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  border: none;
+  border-radius: 11px;
+  background: #1456d9;
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #eaf7ef;
+  color: #176536;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.contact-box {
+  margin-top: 22px;
+  padding: 24px 18px;
+  border-radius: 18px;
+  background: white;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(20, 40, 80, 0.07);
+}
+
+.contact-box h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+
+.contact-box p {
+  color: #65718a;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.whatsapp-button {
+  display: block;
+  margin-top: 18px;
+  padding: 15px 12px;
+  border-radius: 11px;
+  background: #168b50;
+  color: white;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.whatsapp-button span {
+  margin-right: 7px;
+  font-size: 19px;
+}
+
+.contact-number {
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.footer {
+  text-align: center;
+  padding: 25px 0;
+  color: #7a8497;
+  font-size: 13px;
+}
+
+.footer a {
+  color: #1456d9;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 18px;
+  }
+
+  .intro h1 {
+    font-size: 23px;
+  }
 }
